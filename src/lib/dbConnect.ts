@@ -1,6 +1,4 @@
-import { log } from "console";
 import mongoose from "mongoose";
-import { de } from "zod/v4/locales";
 
 
 type ConnectionObject = {
