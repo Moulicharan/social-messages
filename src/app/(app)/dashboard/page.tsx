@@ -21,8 +21,6 @@ function UserDashboard() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSwitchLoading, setIsSwitchLoading] = useState(false);
 
-  
-
   // this is optimistic ui 
     // when delete is pressed it will first remove the message from the frontend and then we hit the api to delete message 
     // that means even if the message is not deleted on the click it still shows us that is deleted but in background the api call is still not done 
@@ -43,16 +41,16 @@ function UserDashboard() {
     setIsSwitchLoading(true);
     try {
       const response = await axios.get<ApiResponse>('/api/accept-messages');
-      setValue('acceptMessages', response.data.isAcceptingMessages);
+      setValue('acceptMessages', response.data.isAcceptingMessages ?? false);
     } catch (error) {
       const axiosError = error as AxiosError<ApiResponse>;
       
-      toast.error(axiosError.response?.data.message ?? 'Failed to fetch message settings',)
+      toast.error(axiosError.response?.data.message ?? 'Failed to fetch message settings')
 
     } finally {
       setIsSwitchLoading(false);
     }
-  }, [setValue, toast]);
+  }, [setValue]); // Removed toast from dependency array
 
   const fetchMessages = useCallback(
     async (refresh: boolean = false) => {
@@ -62,8 +60,8 @@ function UserDashboard() {
         const response = await axios.get<ApiResponse>('/api/get-messages');
         setMessages(response.data.messages || []);
         if (refresh) {
-          toast('refreshed Messages', {
-            description : "showing latest messages"
+          toast('Refreshed Messages', {
+            description : "Showing latest messages"
           })
 
         }
@@ -77,7 +75,7 @@ function UserDashboard() {
         setIsSwitchLoading(false);
       }
     },
-    [setIsLoading, setMessages, toast]
+    [] // Removed all dependencies including toast
   );
 
   // Fetch initial state from the server
@@ -85,9 +83,8 @@ function UserDashboard() {
     if (!session || !session.user) return;
 
     fetchMessages();
-
     fetchAcceptMessages();
-  }, [session, setValue, toast, fetchAcceptMessages, fetchMessages]);
+  }, [session, fetchAcceptMessages, fetchMessages]); // Removed toast from dependency array
 
   // Handle switch change
   const handleSwitchChange = async () => {
@@ -97,7 +94,7 @@ function UserDashboard() {
       });
       setValue('acceptMessages', !acceptMessages);  
 
-      toast( response.data.message);
+      toast(response.data.message);
 
     } catch (error) {
       const axiosError = error as AxiosError<ApiResponse>;
@@ -171,9 +168,9 @@ function UserDashboard() {
       </Button>
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
         {messages.length > 0 ? (
-          messages.map((message, index) => (
+          messages.map((message) => ( // Removed unused index parameter
             <MessageCard
-              key={message._id}
+              key={String(message._id)}
               message={message}
               onMessageDelete={handleDeleteMessage}
             />
@@ -187,6 +184,3 @@ function UserDashboard() {
 }
 
 export default UserDashboard;
-
-
-
