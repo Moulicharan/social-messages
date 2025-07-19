@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   await dbConnect();
 
   const session = await getServerSession(authOptions);
-  const user: User = session?.user;
+  
   if (!session || !session.user) {
     return Response.json(
       { success: false, message: 'Not authenticated' },
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     );
   }
 
+  const user: User = session.user; // Fixed: moved after null check
   const userId = user._id;
   const { acceptMessages } = await request.json();
 
@@ -57,22 +58,22 @@ export async function POST(request: Request) {
   }
 }
 
-
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   // Connect to the database
   await dbConnect();
 
   // Get the user session
   const session = await getServerSession(authOptions);
-  const user = session?.user;
 
   // Check if the user is authenticated
-  if (!session || !user) {
+  if (!session || !session.user) {
     return Response.json(
       { success: false, message: 'Not authenticated' },
       { status: 401 }
     );
   }
+
+  const user = session.user; // Moved after null check
 
   try {
     // Retrieve the user from the database using the ID
