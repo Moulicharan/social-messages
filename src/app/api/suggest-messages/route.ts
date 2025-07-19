@@ -13,7 +13,7 @@ export async function POST() {
       prompt,
     });
 
-    return Response.json({ text });
+    return Response.json({ text }); 
   } catch (error) {
     console.error('Generation failed:', error);
     return Response.json({ error: 'Something went wrong' }, { status: 500 });
