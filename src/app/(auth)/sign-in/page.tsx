@@ -43,6 +43,7 @@ export default function SignInForm() {
         toast.error('Login Failed: Incorrect username or password');
       } else {
         toast.error(`Error: ${result.error}`);
+        console.log(result);
       }
       return;
     }
