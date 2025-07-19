@@ -6,9 +6,9 @@ import { authOptions } from '../../auth/[...nextauth]/options';
 
 // Define the params interface for better type safety
 interface RouteParams {
-  params: {
+  params: Promise<{
     messageid: string;
-  };
+  }>;
 }
 
 export async function DELETE(
@@ -16,30 +16,41 @@ export async function DELETE(
   { params }: RouteParams
 ) {
   try {
-    // Add validation for params
-    if (!params?.messageid) {
+    // Await params before using its properties
+    const { messageid } = await params;
+    
+    // Add validation for messageid
+    if (!messageid) {
       return Response.json(
         { success: false, message: 'Message ID is required' },
         { status: 400 }
       );
     }
 
-    const messageId = params.messageid;
+    const messageId = messageid;
     
     // Connect to database
     await dbConnect();
     
     // Get user session
     const session = await getServerSession(authOptions);
-    const _user: User = session?.user;
     
-    if (!session || !_user) {
+    // Check for session and user before assignment
+    if (!session || !session.user) {
       return Response.json(
         { success: false, message: 'Not authenticated' },
         { status: 401 }
       );
     }
 
+    // Now TypeScript knows session.user exists
+    // Map _id to id to satisfy NextAuth User type requirements
+    const _user: User = {
+      ...session.user,
+      id: session.user._id || ''
+    };
+    console.log(_user);
+    
     // Validate messageId format (assuming it's a MongoDB ObjectId)
     if (!messageId.match(/^[0-9a-fA-F]{24}$/)) {
       return Response.json(
@@ -48,9 +59,9 @@ export async function DELETE(
       );
     }
 
-    // Delete the message
+    // Delete the message - use _id since that's what your MongoDB document uses
     const updateResult = await UserModel.updateOne(
-      { _id: _user._id },
+      { _id: session.user._id },
       { $pull: { messages: { _id: messageId } } }
     );
 

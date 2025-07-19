@@ -60,6 +60,7 @@ export async function POST(request: Request) {
 
 export async function GET(_request: Request) {
   // Connect to the database
+  console.log(_request)
   await dbConnect();
 
   // Get the user session
